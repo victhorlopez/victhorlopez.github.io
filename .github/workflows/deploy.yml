@@ -1,0 +1,56 @@
+name: Deploy site
+
+# Publishes:
+#   /editor/      <- master of victhorlopez/ez-shader-editor
+#   /old/editor/  <- old/editor in this repo (preserved original)
+#
+# Pushing to ez-shader-editor does not deploy by itself: run this workflow
+# from the Actions tab when you want the new version live.
+# Requires Settings > Pages > Source = "GitHub Actions".
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: site
+
+      - uses: actions/checkout@v7
+        with:
+          repository: victhorlopez/ez-shader-editor
+          ref: master
+          path: editor
+
+      - name: Assemble site
+        run: |
+          mkdir _site
+          cp -r site/old _site/old
+          cp -r editor _site/editor
+          rm -rf _site/editor/.git
+          test -f _site/editor/index.html
+          test -f _site/old/editor/index.html
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v5
