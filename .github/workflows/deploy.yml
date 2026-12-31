@@ -4,6 +4,8 @@ name: Deploy site
 #   /editor/      <- master of victhorlopez/ez-shader-editor
 #   /old/editor/  <- old/editor in this repo (preserved original)
 #
+# /editor/version.txt shows which commit is live.
+#
 # Pushing to ez-shader-editor does not deploy by itself: run this workflow
 # from the Actions tab when you want the new version live.
 # Requires Settings > Pages > Source = "GitHub Actions".
@@ -44,6 +46,11 @@ jobs:
           mkdir _site
           cp -r site/old _site/old
           cp -r editor _site/editor
+          {
+            echo "source:   https://github.com/victhorlopez/ez-shader-editor"
+            echo "commit:   $(git -C editor rev-parse HEAD)"
+            echo "deployed: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          } > _site/editor/version.txt
           rm -rf _site/editor/.git
           test -f _site/editor/index.html
           test -f _site/old/editor/index.html
