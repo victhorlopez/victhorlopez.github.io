@@ -60,7 +60,7 @@ jobs:
           cp site/index.html site/robots.txt site/sitemap.xml _site/
           cp -r site/old _site/old
           mkdir _site/editor
-          for name in index.html about.html readme.html LICENSE THIRD_PARTY_NOTICES.md assets css graphs img js; do
+          for name in index.html about.html materials.html readme.html LICENSE THIRD_PARTY_NOTICES.md assets css graphs img js; do
             cp -r "editor/$name" _site/editor/
           done
           {
@@ -71,6 +71,7 @@ jobs:
           test -f _site/index.html
           test -f _site/editor/index.html
           test -f _site/editor/about.html
+          test -s _site/editor/materials.html
           test -s _site/editor/js/editor.bundle.js
           test -s _site/editor/css/editor.css
           test -f _site/old/editor/index.html
