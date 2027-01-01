@@ -1,7 +1,7 @@
 name: Deploy site
 
 # Publishes:
-#   /editor/      <- master of victhorlopez/ez-shader-editor
+#   /editor/      <- master of victhorlopez/ez-shader-editor, built here with its libraries
 #   /old/editor/  <- old/editor in this repo (preserved original)
 #
 # /editor/version.txt shows which commit is live.
@@ -40,19 +40,35 @@ jobs:
           repository: victhorlopez/ez-shader-editor
           ref: master
           path: editor
+          submodules: true
 
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Build editor
+        working-directory: editor
+        run: |
+          npm ci
+          npm run build
+
+      # Only what the page loads, not its sources and tests
       - name: Assemble site
         run: |
           mkdir _site
           cp -r site/old _site/old
-          cp -r editor _site/editor
+          mkdir _site/editor
+          for name in index.html readme.html LICENSE THIRD_PARTY_NOTICES.md assets css graphs img js; do
+            cp -r "editor/$name" _site/editor/
+          done
           {
             echo "source:   https://github.com/victhorlopez/ez-shader-editor"
             echo "commit:   $(git -C editor rev-parse HEAD)"
             echo "deployed: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           } > _site/editor/version.txt
-          rm -rf _site/editor/.git
           test -f _site/editor/index.html
+          test -s _site/editor/js/editor.bundle.js
+          test -s _site/editor/css/editor.css
           test -f _site/old/editor/index.html
 
       - uses: actions/configure-pages@v6
