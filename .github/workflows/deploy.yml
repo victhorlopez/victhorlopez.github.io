@@ -1,6 +1,7 @@
 name: Deploy site
 
 # Publishes:
+#   /             <- index.html, robots.txt and sitemap.xml in this repo
 #   /editor/      <- master of victhorlopez/ez-shader-editor, built here with its libraries
 #   /old/editor/  <- old/editor in this repo (preserved original)
 #
@@ -56,9 +57,10 @@ jobs:
       - name: Assemble site
         run: |
           mkdir _site
+          cp site/index.html site/robots.txt site/sitemap.xml _site/
           cp -r site/old _site/old
           mkdir _site/editor
-          for name in index.html readme.html LICENSE THIRD_PARTY_NOTICES.md assets css graphs img js; do
+          for name in index.html about.html readme.html LICENSE THIRD_PARTY_NOTICES.md assets css graphs img js; do
             cp -r "editor/$name" _site/editor/
           done
           {
@@ -66,7 +68,9 @@ jobs:
             echo "commit:   $(git -C editor rev-parse HEAD)"
             echo "deployed: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           } > _site/editor/version.txt
+          test -f _site/index.html
           test -f _site/editor/index.html
+          test -f _site/editor/about.html
           test -s _site/editor/js/editor.bundle.js
           test -s _site/editor/css/editor.css
           test -f _site/old/editor/index.html
