@@ -1,4 +1,2 @@
 User-agent: *
 Allow: /
-
-Sitemap: https://victhorlopez.github.io/sitemap.xml
