@@ -1,15 +1,7 @@
 name: Deploy site
 
-# Publishes:
-#   /             <- index.html, robots.txt and sitemap.xml in this repo
-#   /editor/      <- master of victhorlopez/ez-shader-editor, built here with its libraries
-#   /old/editor/  <- old/editor in this repo (preserved original)
-#
-# /editor/version.txt shows which commit is live.
-#
-# Pushing to ez-shader-editor does not deploy by itself: run this workflow
-# from the Actions tab when you want the new version live.
-# Requires Settings > Pages > Source = "GitHub Actions".
+# The site is now in https://nodeshaders.com, from nodeshaders/nodeshaders.github.io. This one only takes people there.
+# Requires Settings > Pages > Source = "GitHub Actions", without a custom domain.
 
 on:
   push:
@@ -33,49 +25,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          path: site
-
-      - uses: actions/checkout@v7
-        with:
-          repository: victhorlopez/ez-shader-editor
-          ref: master
-          path: editor
-          submodules: true
-
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-
-      - name: Build editor
-        working-directory: editor
-        run: |
-          npm ci
-          npm run build
-
-      # Only what the page loads, not its sources and tests
-      - name: Assemble site
-        run: |
-          mkdir _site
-          cp site/index.html site/robots.txt site/sitemap.xml _site/
-          cp -r site/old _site/old
-          mkdir _site/editor
-          for name in index.html about.html materials.html readme.html LICENSE THIRD_PARTY_NOTICES.md assets css graphs img js; do
-            cp -r "editor/$name" _site/editor/
-          done
-          {
-            echo "source:   https://github.com/victhorlopez/ez-shader-editor"
-            echo "commit:   $(git -C editor rev-parse HEAD)"
-            echo "deployed: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          } > _site/editor/version.txt
-          test -f _site/index.html
-          test -f _site/editor/index.html
-          test -f _site/editor/about.html
-          test -s _site/editor/materials.html
-          test -s _site/editor/js/editor.bundle.js
-          test -s _site/editor/css/editor.css
-          test -f _site/old/editor/index.html
-
+      - run: bash build.sh
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

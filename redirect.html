@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>The editor is now in nodeshaders.com</title>
+    <link rel="canonical" href="https://nodeshaders.com/ADDRESS">
+    <style>
+        body { max-width: 560px; margin: 15vh auto 0; padding: 0 20px; background: #222; color: #c0c8d5; font: 15px/1.6 Verdana, Arial, sans-serif; }
+        a { color: #5cb8e6; }
+        li { overflow-wrap: anywhere; }
+    </style>
+    <noscript><meta http-equiv="refresh" content="0; url=https://nodeshaders.com/ADDRESS"></noscript>
+    <script>
+    // With the same path, and what goes after it: the links that people share have the graph there
+    const { pathname, search, hash } = location;
+    const address = `https://nodeshaders.com${/^\/(editor|old)\//.test(pathname) ? pathname : '/'}${search}${hash}`;
+
+    // The browser keeps the graphs of each address apart, so in the new one the ones from here are not there
+    function readSaved() {
+        const prefix = 'ez-shader-editor.saved.';
+        try {
+            const saved = Object.keys(localStorage).filter((key) => key.startsWith(prefix)).map((key) => ({ name: key.slice(prefix.length), content: JSON.parse(localStorage.getItem(key)).content }));
+            const last = saved.length && localStorage.getItem('ez-shader-editor.graph');
+            return last ? [...saved, { name: 'The last one that you changed', content: JSON.parse(last) }] : saved;
+        } catch {
+            return [];
+        }
+    }
+    const saved = readSaved();
+    if (!saved.length) location.replace(address);
+    </script>
+</head>
+<body>
+    <h1>The editor is now in nodeshaders.com</h1>
+    <div id="saved" hidden>
+        <p>You saved these graphs in this browser, and they can't go there by themselves. Download the ones that you want, and open them there with Load:</p>
+        <ul></ul>
+    </div>
+    <p><a id="go" href="https://nodeshaders.com/ADDRESS">Go to nodeshaders.com</a></p>
+    <script>
+    document.getElementById('go').href = address;
+    document.getElementById('saved').hidden = !saved.length;
+    for (const { name, content } of saved) {
+        const link = document.createElement('a');
+        link.textContent = name;
+        link.download = `${name.replace(/[^\p{L}\p{N} _-]/gu, '_')}.json`;
+        link.href = URL.createObjectURL(new Blob([JSON.stringify(content)], { type: 'application/json' }));
+        const item = document.createElement('li');
+        item.append(link);
+        document.querySelector('#saved ul').append(item);
+    }
+    </script>
+</body>
+</html>
