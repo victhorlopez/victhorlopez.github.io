@@ -14,7 +14,7 @@
     <script>
     // With the same path, and what goes after it: the links that people share have the graph there
     const { pathname, search, hash } = location;
-    const address = `https://nodeshaders.com${/^\/(editor|old)\//.test(pathname) ? pathname : '/'}${search}${hash}`;
+    const address = `https://nodeshaders.com${/^\/editor\//.test(pathname) ? pathname : '/'}${search}${hash}`;
 
     // The browser keeps the graphs of each address apart, so in the new one the ones from here are not there
     function readSaved() {
