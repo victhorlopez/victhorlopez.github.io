@@ -1,13 +1,14 @@
 name: Deploy site
 
 # Publishes:
-#   /             <- index.html, robots.txt and sitemap.xml in this repo
+#   /             <- main of victhorlopez/ez-gallery, built here with the samples of the editor
+#   /robots.txt, /sitemap.xml  <- this repo
 #   /editor/      <- master of victhorlopez/ez-shader-editor, built here with its libraries
 #   /old/editor/  <- old/editor in this repo (preserved original)
 #
-# /editor/version.txt shows which commit is live.
+# /editor/version.txt shows which commits are live.
 #
-# Pushing to ez-shader-editor does not deploy by itself: run this workflow
+# Pushing to ez-shader-editor or ez-gallery does not deploy by itself: run this workflow
 # from the Actions tab when you want the new version live.
 # Requires Settings > Pages > Source = "GitHub Actions".
 
@@ -43,6 +44,12 @@ jobs:
           path: editor
           submodules: true
 
+      - uses: actions/checkout@v7
+        with:
+          repository: victhorlopez/ez-gallery
+          ref: main
+          path: gallery
+
       - uses: actions/setup-node@v6
         with:
           node-version: 24
@@ -53,11 +60,21 @@ jobs:
           npm ci
           npm run build
 
+      # After the editor: it writes the samples of the editor in its page
+      - name: Build gallery
+        working-directory: gallery
+        env:
+          EDITOR_DIR: ../editor
+        run: |
+          npm ci
+          npm run build
+
       # Only what the page loads, not its sources and tests
       - name: Assemble site
         run: |
           mkdir _site
-          cp site/index.html site/robots.txt site/sitemap.xml _site/
+          cp -r gallery/dist/. _site/
+          cp site/robots.txt site/sitemap.xml _site/
           cp -r site/old _site/old
           mkdir _site/editor
           for name in index.html about.html materials.html readme.html LICENSE THIRD_PARTY_NOTICES.md assets css graphs img js; do
@@ -66,9 +83,11 @@ jobs:
           {
             echo "source:   https://github.com/victhorlopez/ez-shader-editor"
             echo "commit:   $(git -C editor rev-parse HEAD)"
+            echo "gallery:  $(git -C gallery rev-parse HEAD)"
             echo "deployed: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           } > _site/editor/version.txt
-          test -f _site/index.html
+          grep -q '/editor/?graph=' _site/index.html
+          test -d _site/gallery
           test -f _site/editor/index.html
           test -f _site/editor/about.html
           test -s _site/editor/materials.html

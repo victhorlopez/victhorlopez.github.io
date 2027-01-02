@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://victhorlopez.github.io/sitemap.xml
+Sitemap: https://nodeshaders.com/sitemap.xml
